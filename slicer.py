@@ -22,6 +22,18 @@ CACHE=core.HISTORY.parent/'bambu-2.8.2.61'
 PINS={'bambu-engine-core.mjs': 'fd2083e4f2399aa0b6db7ddaf85d718c4145000b817c73bcca80f13c891da440', 'engine-st.mjs': '79181bedbeb3d758bf2a7fb1fa34cde7741aa5efd6eb321f8ec02c842bd42baa', 'engine-st.wasm': '323d1df0cd29cd824668b86e451d661602ecf1d6119922e089288f274b08f014', 'profiles.tar': 'b40423ab040863fd7dbe59994cffa147e3e00e468e0431f35e59da7a9c5d31ae'}
 APP='com.bambulab.BambuStudio'
 MAX=95*1024**2
+
+
+class SliceMemoryError(RuntimeError):
+    def __init__(self,source,plate,tag,cause):
+        self.source=source
+        self.plate=plate
+        super().__init__(f'{tag} · Движку не удалось выделить память.\n'
+            'На обоих устройствах движок PallasCluster ограничен примерно 4 ГиБ на стол. '
+            f'Откройте {source} в настольной Bambu Studio, проверьте настройки и заново нарежьте стол {plate}.\n'
+            f'Сообщение движка — {cause}')
+
+
 def check(stop):
     if stop.is_set():
         raise InterruptedError('Нарезка остановлена')
@@ -264,6 +276,7 @@ def pack(src,folder,results,stop):
 def run(sources,destination,mode='joint',stop=None,update=print,assign=None):
     """assign maps (project index, plate number) to pc, phone, auto or skip."""
     stop=stop or threading.Event()
+    sources=list(map(Path,sources))
     assign=assign or {}
     if mode not in ('joint','phone','pc'):raise ValueError('Неверный режим')
     dest=Path(destination).absolute()
@@ -322,7 +335,12 @@ def run(sources,destination,mode='joint',stop=None,update=print,assign=None):
                         if '%' not in s or time.monotonic()-last[0]>.45:
                             last[0]=time.monotonic()
                             update(tag+' · '+s.removeprefix(f'Стол {i} · '))
-                    meta=(mobile if device=='phone' else local)(src,i,path,stop,progress)
+                    try:
+                        meta=(mobile if device=='phone' else local)(src,i,path,stop,progress)
+                    except RuntimeError as exc:
+                        if not re.search(r'bad_alloc|out of memory|cannot enlarge memory arrays',str(exc),re.I):
+                            raise
+                        raise SliceMemoryError(sources[j],i,tag,exc) from exc
                     check(stop)
                     meta.update(gcode_info(path,meta,i))
                     meta.update(device=device,seconds=round(time.monotonic()-start,2),name=name)

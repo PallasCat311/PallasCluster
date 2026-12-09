@@ -67,6 +67,18 @@ class Slicing(unittest.TestCase):
         with self.assertRaises(InterruptedError):self.run_job()
         self.assertFalse(self.dest.exists())
 
+    def test_memory_error_identifies_original_source(self):
+        for mode,engine in [('phone','mobile'),('pc','local')]:
+            with self.subTest(mode=mode),patch.object(s,engine,side_effect=RuntimeError('Error: std::bad_alloc')):
+                self.stop.clear()
+                with self.assertRaisesRegex(s.SliceMemoryError,'4 ГиБ') as error:
+                    s.run(iter([EXAMPLE,EXAMPLE]),self.dest,stop=self.stop,update=lambda _:None,
+                          assign={(0,1):'skip',(0,2):mode,(1,1):'skip',(1,2):'skip'})
+                self.assertEqual(error.exception.source,EXAMPLE)
+                self.assertEqual(error.exception.plate,2)
+                self.assertIn('std::bad_alloc',str(error.exception))
+                self.assertFalse(self.dest.exists())
+
     def test_failure_is_atomic(self):
         with patch.object(s,'local',self.fake),patch.object(s,'mobile',side_effect=IOError('USB')):
             with self.assertRaises(IOError):

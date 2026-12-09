@@ -93,7 +93,7 @@ class Window(Gtk.Window):
         outer=box(gap=0);self.add(outer)
         bar=add(outer,box(False,12,'head'))
         add(bar,Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(c.ROOT/'icon.svg'),35,35,True)))
-        label(bar,'PallasCluster','title');label(bar,'/   0.4','muted',grow=True)
+        label(bar,'PallasCluster','title');label(bar,'/   0.4.1','muted',grow=True)
         self.scad=button(bar,'OpenSCAD','applications-engineering-symbolic',lambda:render_ui.open_window(self),'primary')
         self.bambu=button(bar,'Bambu Studio','view-list-symbolic',lambda:slice_ui.open_window(self),'primary')
         self.install=button(bar,'Установить APK','package-x-generic-symbolic',self.install_apk)

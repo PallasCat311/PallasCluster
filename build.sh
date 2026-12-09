@@ -23,7 +23,7 @@ printf '\nmesh-join includes Manifold 3.2.1, Copyright The Manifold Authors, Apa
 arch=$(dpkg --print-architecture)
 cat > "$d/DEBIAN/control" <<META
 Package: pallascluster
-Version: 0.4.0
+Version: 0.4.1
 Architecture: $arch
 Maintainer: PallasCat311 <PallasCat311@users.noreply.github.com>
 Section: utils
@@ -32,4 +32,4 @@ Depends: python3 (>= 3.9), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, adb, no
 Description: Distribute OpenSCAD rendering and Bambu Studio slicing over USB
 META
 chmod 755 "$d"
-dpkg-deb --root-owner-group -Zxz --build "$d" "pallascluster_0.4.0_${arch}.deb"
+dpkg-deb --root-owner-group -Zxz --build "$d" "pallascluster_0.4.1_${arch}.deb"

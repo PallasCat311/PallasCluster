@@ -178,8 +178,30 @@ def open_window(parent,source=None):
         controls()
         buf.set_text('')
         GLib.timeout_add(200,tick)
-        background(lambda:slicer.run(list(projects),win.target,stop=stop,update=lambda s:later(append,s),assign=choices),
-                   lambda s:finish(True,s),lambda s:finish(False,s))
+        sources=list(projects)
+        def execute():
+            try:
+                return slicer.run(sources,win.target,stop=stop,update=lambda s:later(append,s),assign=choices)
+            except slicer.SliceMemoryError as exc:
+                return exc
+        def completed(value):
+            if not isinstance(value,slicer.SliceMemoryError):
+                finish(True,value)
+                return
+            finish(False,str(value))
+            dialog=Gtk.MessageDialog(transient_for=win,modal=True,message_type=Gtk.MessageType.WARNING,
+                                     text='Движку нарезки не хватило памяти')
+            dialog.format_secondary_text(
+                'У движка PallasCluster на телефоне и ноутбуке лимит около 4 ГиБ на стол. '
+                'Результат очереди не сохранён.\n\n'
+                f'Открыть «{value.source.name}» в настольной Bambu Studio? '
+                f'Проверьте настройки и запустите нарезку стола {value.plate} заново.')
+            dialog.add_button('Закрыть',Gtk.ResponseType.CANCEL)
+            dialog.add_button('Открыть в Bambu Studio',Gtk.ResponseType.OK)
+            response=dialog.run()
+            dialog.destroy()
+            if response==Gtk.ResponseType.OK:launch(value.source)
+        background(execute,completed,lambda s:finish(False,s))
     def closing(*_):
         if win.busy:
             stop.set()
