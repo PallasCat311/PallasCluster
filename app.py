@@ -93,7 +93,7 @@ class Window(Gtk.Window):
         outer=box(gap=0);self.add(outer)
         bar=add(outer,box(False,12,'head'))
         add(bar,Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(c.ROOT/'icon.svg'),35,35,True)))
-        label(bar,'PallasCluster','title');label(bar,'/   0.2','muted',grow=True)
+        label(bar,'PallasCluster','title');label(bar,'/   0.3','muted',grow=True)
         self.scad=button(bar,'OpenSCAD','applications-engineering-symbolic',lambda:render_ui.open_window(self),'primary')
         self.install=button(bar,'Установить APK','package-x-generic-symbolic',self.install_apk)
         self.export=button(bar,'Экспорт CSV','document-save-as-symbolic',self.save)
@@ -222,7 +222,7 @@ class Window(Gtk.Window):
         except OSError as e:self.note(str(e))
     def help(self):
         d=Gtk.MessageDialog(transient_for=self,modal=True,buttons=Gtk.ButtonsType.CLOSE,text='Подключение Android по USB')
-        d.format_secondary_text('1. В настройках телефона нажмите семь раз на номер сборки. В меню разработчика включите отладку по USB.\n\n2. Подключите кабель передачи данных. Разблокируйте телефон и подтвердите доверие своему компьютеру.\n\n3. Установите PallasCluster Node через кнопку «Установить APK». Оставьте телефон разблокированным и запустите тест.\n\nПосле работы можно отключить отладку. Объём ОЗУ показан по данным ОС. Тест измеряет скорость обработки точек объёмной сетки. Для рендера нажмите «OpenSCAD», выберите .scad и путь к STL. Нужен Node 0.2 или новее.')
+        d.format_secondary_text('1. В настройках телефона нажмите семь раз на номер сборки. В меню разработчика включите отладку по USB.\n\n2. Подключите кабель передачи данных. Разблокируйте телефон и подтвердите доверие своему компьютеру.\n\n3. Установите PallasCluster Node через кнопку «Установить APK». Оставьте телефон разблокированным и запустите тест.\n\nПосле работы можно отключить отладку. Объём ОЗУ показан по данным ОС. Тест измеряет скорость обработки точек объёмной сетки. Для рендера нажмите «OpenSCAD», выберите .scad и путь к STL. Выберите совместный расчёт или одно устройство. Для работы по USB нужен Node 0.2 или новее.')
         d.run();d.destroy()
 
 def main():

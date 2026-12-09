@@ -1,3 +1,6 @@
 bench
 __pycache__/
 *.deb
+
+.build/
+mesh-join

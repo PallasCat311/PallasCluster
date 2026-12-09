@@ -1,4 +1,4 @@
-"""OpenSCAD USB client. Only the phone evaluates the model."""
+"""USB transport and command line for OpenSCAD rendering."""
 import argparse
 import base64
 import hashlib
@@ -220,8 +220,10 @@ def render(source, destination, stop=None, update=print, root=None):
             tmp.unlink(missing_ok=True)
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Рендер OpenSCAD на Android через USB')
+    parser = argparse.ArgumentParser(description='Рендер OpenSCAD на ноутбуке и Android через USB')
     parser.add_argument('source')
+    parser.add_argument('--mode',choices=('phone','pc','joint'),default='phone',help='Телефон, ноутбук или совместный рендер')
+    parser.add_argument('--phone-share',type=int,default=50,help='Целевая доля сложности для телефона, от 1 до 99')
     parser.add_argument('-o','--output',required=True)
     parser.add_argument('--root',help='Корневая папка проекта')
     parser.add_argument('--force',action='store_true',help='Разрешить замену существующего STL')
@@ -229,6 +231,7 @@ if __name__ == '__main__':
     if Path(args.output).exists() and not args.force:
         parser.error('Файл уже существует. Выберите другое имя или укажите --force.')
     try:
-        print(render(args.source,args.output,root=args.root))
+        import joint
+        print(joint.run(args.source,args.output,root=args.root,mode=args.mode,share=args.phone_share))
     except Exception as exc:
         parser.exit(1,str(exc)+'\n')
