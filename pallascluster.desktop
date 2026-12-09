@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=PallasCluster
+GenericName=USB performance benchmark
+GenericName[ru]=Сравнение производительности по USB
+Comment=Compare Linux and Android geometry throughput
+Comment[ru]=Сравнение производительности ноутбука и смартфона
+Exec=/usr/bin/pallascluster
+Icon=pallascluster
+Terminal=false
+Categories=System;Monitor;
+Keywords=Android;USB;CPU;Benchmark;Pixel;
+StartupWMClass=pallascluster
