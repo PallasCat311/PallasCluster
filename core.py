@@ -33,7 +33,7 @@ def local(n):
     return float(v)
 
 @contextmanager
-def remote():
+def channel():
     key=secrets.token_hex(16)
     port=int(adb('forward','tcp:0','localabstract:pallas.'+key))
     try:
@@ -54,17 +54,22 @@ def remote():
         with s,f:
             if len(hello)!=3 or hello[0]!=b'PC1' or hello[2]!=b'232496' or not 1<=int(hello[1])<=128:
                 raise RuntimeError('Несовместимая версия Node или ошибка проверки геометрии')
-            def request(value):
-                s.sendall((str(value)+'\n').encode())
-                line=f.readline(512).decode().strip()
-                if not line: raise RuntimeError('Связь с телефоном прервана')
-                if line.startswith('ERR '): raise RuntimeError(line[4:])
-                return line
-            yield int(hello[1]),lambda n:float(request(n))
-            if request('END')!='OK': raise RuntimeError('Нет подтверждения от Node')
+            yield s,f,int(hello[1])
     finally:
         try: adb('forward','--remove','tcp:'+str(port))
         except Exception: pass
+
+@contextmanager
+def remote():
+    with channel() as (s,f,n):
+        def request(value):
+            s.sendall((str(value)+'\n').encode())
+            line=f.readline(512).decode().strip()
+            if not line: raise RuntimeError('Связь с телефоном прервана')
+            if line.startswith('ERR '): raise RuntimeError(line[4:])
+            return line
+        yield n,lambda n:float(request(n))
+        if request('END')!='OK': raise RuntimeError('Нет подтверждения от Node')
 
 def run(mode,rounds,stop,update):
     if mode not in ('both','pc','phone') or rounds not in (5,15,60): raise ValueError('Режим')

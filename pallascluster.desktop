@@ -1,13 +1,14 @@
 [Desktop Entry]
 Type=Application
 Name=PallasCluster
-GenericName=USB performance benchmark
-GenericName[ru]=Сравнение производительности по USB
-Comment=Compare Linux and Android geometry throughput
-Comment[ru]=Сравнение производительности ноутбука и смартфона
-Exec=/usr/bin/pallascluster
+GenericName=USB OpenSCAD renderer and benchmark
+GenericName[ru]=Рендер OpenSCAD и тестирование по USB
+Comment=Render OpenSCAD on Android and compare performance over USB
+Comment[ru]=Рендер моделей на смартфоне и сравнение производительности
+Exec=/usr/bin/pallascluster %f
+MimeType=application/x-openscad;
 Icon=pallascluster
 Terminal=false
-Categories=System;Monitor;
-Keywords=Android;USB;CPU;Benchmark;Pixel;
+Categories=Graphics;Engineering;
+Keywords=Android;USB;CPU;Benchmark;Pixel;OpenSCAD;STL;
 StartupWMClass=pallascluster

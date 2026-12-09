@@ -3,10 +3,11 @@ import gi, threading, json, statistics, csv
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk,Gdk,GLib,GdkPixbuf,Pango
 import core as c
+import render_ui,sys
 
 CSS=b"""
 * {font-family:Inter,"Noto Sans",sans-serif;font-size:14px;color:#e3f2f2;}
-window,dialog,.base {background:#101c21;}
+textview text,window,dialog,.base {background:#101c21;}
 .panel,menubar,menu,popover {background:#192a30;}
 .panel {border:1px solid #365157;border-radius:6px;padding:15px;}
 .head {background:#103b42;padding:9px 14px;}
@@ -92,7 +93,8 @@ class Window(Gtk.Window):
         outer=box(gap=0);self.add(outer)
         bar=add(outer,box(False,12,'head'))
         add(bar,Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(c.ROOT/'icon.svg'),35,35,True)))
-        label(bar,'PallasCluster','title');label(bar,'/   Производительность','muted',grow=True)
+        label(bar,'PallasCluster','title');label(bar,'/   0.2','muted',grow=True)
+        self.scad=button(bar,'OpenSCAD','applications-engineering-symbolic',lambda:render_ui.open_window(self),'primary')
         self.install=button(bar,'Установить APK','package-x-generic-symbolic',self.install_apk)
         self.export=button(bar,'Экспорт CSV','document-save-as-symbolic',self.save)
         button(bar,'Подключение','help-browser-symbolic',self.help)
@@ -144,7 +146,7 @@ class Window(Gtk.Window):
     def note(self,s):
         self.status.set_text(s.replace('\n',' '));self.status.set_tooltip_text(s)
     def controls(self):
-        for w in (self.mode,self.duration,self.install,self.history):w.set_sensitive(not self.busy)
+        for w in (self.mode,self.duration,self.install,self.history,self.scad):w.set_sensitive(not self.busy)
         self.start.set_sensitive(not self.busy and (self.ready or self.mode.get_active()==1))
         self.cancel.set_sensitive(self.busy and not getattr(self,'installing',False))
         self.export.set_sensitive(bool(self.row) and not self.busy)
@@ -220,7 +222,7 @@ class Window(Gtk.Window):
         except OSError as e:self.note(str(e))
     def help(self):
         d=Gtk.MessageDialog(transient_for=self,modal=True,buttons=Gtk.ButtonsType.CLOSE,text='Подключение Android по USB')
-        d.format_secondary_text('1. В настройках телефона нажмите семь раз на номер сборки. В меню разработчика включите отладку по USB.\n\n2. Подключите кабель передачи данных. Разблокируйте телефон и подтвердите доверие своему компьютеру.\n\n3. Установите PallasCluster Node через кнопку «Установить APK». Оставьте телефон разблокированным и запустите тест.\n\nПосле работы можно отключить отладку. Объём ОЗУ показан по данным ОС. Тест измеряет скорость обработки точек объёмной сетки. Рендер OpenSCAD и нарезка пока не поддерживаются.')
+        d.format_secondary_text('1. В настройках телефона нажмите семь раз на номер сборки. В меню разработчика включите отладку по USB.\n\n2. Подключите кабель передачи данных. Разблокируйте телефон и подтвердите доверие своему компьютеру.\n\n3. Установите PallasCluster Node через кнопку «Установить APK». Оставьте телефон разблокированным и запустите тест.\n\nПосле работы можно отключить отладку. Объём ОЗУ показан по данным ОС. Тест измеряет скорость обработки точек объёмной сетки. Для рендера нажмите «OpenSCAD», выберите .scad и путь к STL. Нужен Node 0.2 или новее.')
         d.run();d.destroy()
 
 def main():
@@ -228,5 +230,7 @@ def main():
     Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme',True)
     p=Gtk.CssProvider();p.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),p,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-    win=Window();win.show_all();Gtk.main()
+    win=Window();win.show_all()
+    if len(sys.argv)>1:render_ui.open_window(win,sys.argv[1])
+    Gtk.main()
 if __name__=='__main__':main()
